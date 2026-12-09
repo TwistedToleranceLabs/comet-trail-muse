@@ -1,53 +1,114 @@
-# Comet Trail Cycles — Round 2 design concept (muse-v2)
+# Comet Trail Cycles — design concept (muse-v3) notes
 
-## Concept
+Independent concept build in `muse-v3/`, from BRIEF.md and DESIGN-STANDARDS-V2.md only.
+No other designer's folder was opened, and no photo/logo from comettrailcycles.com is used.
 
-A place-first trailhead page: real Silver Comet Trail photography carries the hero and the visit section sits immediately below it, so a visitor can answer "where, when, how much" within the first two screens. One primary action dominates everywhere — complete the waiver online, then walk in. Deep pine green and trail-side amber, with Fraunces display type for warmth and Public Sans for plain, specific copy. No offset-shadow card theme, no marquee, no stats strip, no loader, no cursor effects.
+## Design concept
 
-## What changed from round 1 (per reviewer critique)
+A *place* first, persuade second. The hero is a real Silver Comet Trail photograph
+(John Phelan, Dallas GA) filling the first screen with one headline — the shop's own
+tagline, "Bikes Make Smiles." — one supporting line, and one dominant action
+(Complete the waiver). Address, phone, full hours, Get directions and an
+"open now · based on regular hours" status sit immediately below the hero, so visit
+info lands in the first two screens. Rentals follow as two editorial rows (Path Bike,
+then Road Bike) with brief-exact prices; then a dark trail section with real Silver
+Comet photos (Mableton rock cut, Smyrna trailhead sign, Nathan Dean Park) and honest
+captions; then About (tagline, ~20 years, Jeph Burgoon and Tim Walters with no invented
+roles, services listed plainly as "Bikes · Repairs · Rentals · Gear · Fuel", brands as
+plain text pills) and a closing waiver CTA.
 
-- Real photography (6 licensed photos, see CREDITS.md) replaces the illustrated hero and card art. The hero and visit photos are actual Silver Comet Trail photographs from Wikimedia Commons.
-- The stick-figure rider and tandem-looking bike drawings are gone. The only illustrated bike is the small trail-map pictogram, drawn as a correct diamond frame (two equal wheels, top/down/seat tubes, chain and seat stays, fork, saddle, stem/drop bars, chainring and crank).
-- Thick offset "neo-brutalist" shadows removed everywhere; replaced with hairline borders and one soft shadow on rental cards.
-- Hero stats strip and marquee removed. Hours card empty area removed — visit info is now a full two-column section (photo + address + directions/call + complete 7-day hours table) directly under the hero, plus an address/hours bar anchored to the hero's bottom edge.
-- Working mobile menu button (≤1024px) with animated icon, aria-expanded, Esc-to-close, closes on link click and on resize to desktop.
-- Palette kept from round 1's night-to-day idea but grounded: daylight pine/amber instead of navy/coral night sky.
+Swap test: the page only makes sense for this trailhead — Floyd Road Trailhead copy,
+Mableton/Smyrna/Nathan Dean Park photos, and the trail-map line from "our shop" to the
+Alabama line (no mile markers or town distances stated in copy).
 
-## Motion (purposeful, three items total)
+Design system: Fraunces (display) + Public Sans (body) from Google Fonts; pine/ember/
+sun tokens in `styles.css` (`:root`); 1.25-ish type scale, tight display leading,
+18px-equivalent body copy with a ~65ch measure. Every heading has explicit bottom
+margin before its paragraph; section padding is one clamp token throughout.
 
-1. Hero entrance: photo settles from a slight scale and copy fades/rises once (ease-out, ~0.9s). Signature hero moment.
-2. Trail map ride: as the Plan Your Ride section scrolls through center screen, the gold trail line draws on and the bike pictogram rides it, rotating with the path tangent (ScrollTrigger scrub). This is the signature scroll moment kept from round 1.
-3. Small hover feedback only: rental card lift + photo zoom (1.04), button press depth, nav link background.
+## Motion graphics (two moments, purposeful)
 
-`prefers-reduced-motion`: all animation disabled; the trail map renders fully drawn with the bike parked at the Floyd Road Trailhead marker; hero is static. If the GSAP CDN fails, the same calm static trail fallback applies.
+1. **Hero comet line** — a gold trail line draws itself across the bottom of the hero
+   once on load, with a comet dot riding it to the end (GSAP, power2.out).
+2. **Trail-map ride** — in the trail section, a comet dot travels the winding trail
+   line as you scroll (ScrollTrigger scrub), from Floyd Road Trailhead to the Alabama
+   line / Chief Ladiga Trail.
+
+Plus small hover feedback only (button press, rental photo zoom). No marquees, cursor
+trails, or fade-up-everything. `prefers-reduced-motion`: CSS transitions off and JS
+skips both animations, leaving calm static lines (verified with
+`--force-prefers-reduced-motion`). If GSAP fails to load, both lines simply render
+fully drawn. No illustrated bicycle is used anywhere (no anatomy risk); the wordmark
+mark is an original wheel-and-streak SVG.
 
 ## Libraries
 
-- GSAP 3.12.5 (cdnjs) + ScrollTrigger 3.12.5 — pinned, used only for the trail-map scrub and hero entrance.
-- Google Fonts: Fraunces (display) + Public Sans (body).
-- No other dependencies. No analytics, trackers, cookies, or forms. All CTAs are tel:, Google Maps directions, or the waiver form link.
+- GSAP 3.12.5 + ScrollTrigger from cdnjs (pinned): `gsap.min.js`, `ScrollTrigger.min.js`
+- Google Fonts: Fraunces 600/700, Public Sans 400/600/700
+- No analytics, trackers, cookies, or forms. CTAs are only: waiver (Google Form link),
+  `tel:` call, and Google Maps directions to the brief address.
 
-## Files
+## Safeguards (per brief)
 
-- `index.html` — single page (Hero → Visit & Hours → Rentals → Plan Your Ride → About → Waiver → Footer)
-- `style.css`, `script.js`
-- `images/` — 6 photos, each ≤ 250 KB (largest hero-trail.jpg at 248 KB); total page ≈ 1.42 MB including HTML/CSS/JS. Below-fold images are lazy-loaded with width/height set.
-- `CREDITS.md` — per-photo source, author, license.
+- Preview banner at top linking to https://comettrailcycles.com, repeated in the footer.
+- `<meta name="robots" content="noindex, nofollow">`.
+- All facts/prices/hours/links taken exactly from BRIEF.md. Services with no facts
+  (Gear, Fuel, Repairs) are listed plainly with no invented descriptions, prices,
+  policies, testimonials, or stats. Multi-day rental wording follows the brief.
 
-## Verification (looked, then fixed)
+## Photos
 
-Rendered locally (python http.server) in the T3 preview browser and inspected screenshots section by section at 1440 (CSS width, 900px viewport height), 1024, 768, and 390. Fixed after looking:
+Six photos, each opened and visually verified before use, each ≤ 250 KB
+(total images ≈ 1.2 MB; whole local page ≈ 1.3 MB). Four are real Silver Comet Trail
+photos from Wikimedia Commons with licenses verified via the Commons API
+(`imageinfo`/`extmetadata`): John Phelan CC BY 4.0 ×3, Thomson200 CC0 ×1.
+Two are Pexels (Pexels License): the Path Bike photo is a crop of RDNE Stock project's
+family-ride photo showing the left rider on a pink cruiser with a front basket on a
+paved path; the Road Bike photo (Markus Spiske) clearly shows a helmeted rider on a
+drop-bar road bike. Candidate photos that mismatched (folding bike, mountain bike on
+dirt, European city lanes, race shots) were rejected after viewing. Full source URLs,
+authors and licenses: `CREDITS.md`; footer carries the one-line credit.
 
-- Path Bike photo crop: first two crops showed mostly a stone pillar / cut-off bikes. Re-cropped twice onto the cruisers and added object-position so the card's 4:3 frame keeps the bikes.
-- Trail-map labels: "Smyrna area" was clipped at the left edge and the Chief Ladiga label ran off the right edge. Re-anchored/shortened both and enlarged label type for small screens.
-- Confirmed: hero at all four widths (full-bleed photo, scrim, visit bar); visit section with today's row highlighted and "(today)" label; rentals at desktop/768/390 (single column at 390); trail map mid-ride with bike correctly aligned to path; about, waiver band, footer; mobile menu open/close and X animation at 1024; "Open today / Opens today at 10AM · based on regular hours" hero text computed from regular hours (honest label, never claims live status).
+## Verification performed (headless Chrome screenshots, looked at each)
 
-Fact/link re-check (scripted against BRIEF.md): name, both taglines, services list, address + Floyd Road Trailhead, tel: links (8), waiver URL (7 links), Google Maps directions URL, Facebook/Instagram URLs, Monday 10–5 and Tue–Sun 10–6 hours, all rental prices ($10/$40 Path; $40/+$10/$80 Road; multi-day call-ahead), walk-in wording, brands (Twin Six · Felt · Marin · Linus · Jamis, text only), Jeph Burgoon and Tim Walters, ~20 years, ~61 miles Smyrna→Alabama line→Chief Ladiga context, preview banner + link, robots noindex, no form elements. All present and correct.
+Used `--headless=new --timeout=9000` tall-window captures, cropped into tiles and
+inspected visually at 1440, 1024, 768, and 390 widths.
 
-## Known issues / honest limits
+Fixed during verification:
+- Trail-section photos initially rendered portrait-cropped (grid stretch defeated
+  `aspect-ratio` in Chrome); fixed with `align-items: start` + explicit `height: auto`.
+  The trailhead-sign photo now shows the sign, matching its caption.
+- Tightened the trail-map SVG viewBox/margins so the section has no empty band.
+- Lightened the hero eyebrow gold for contrast on the photo.
+- Mobile Path Bike crop cut off the rider's head at ≤768px; fixed with
+  `object-position` so face, swept bars and basket stay in frame.
+- Reduced hero `h1` minimum clamp size and added `overflow-x: clip` as a guard.
 
-- Hero photo needed a slight blur at 1440px wide to stay under the 250 KB limit against dense foliage; it reads fine behind the scrim and text but is softer than the source at 100% zoom.
-- The Path Bike lifestyle photo was taken at a French harbor; it is cropped to the two cruisers and neither caption nor alt text claims a location. A Georgia trailhead cruiser shot would be a better eventual swap.
-- Trail-map text is small at 390px (the map is illustrative; the same facts are in the adjacent copy and the SVG has an aria-label).
-- Screenshots were taken in a desktop browser preview at set viewport widths, not on a physical phone; touch targets were checked by size (≥44px) rather than by finger.
-- Not deployed, per instructions. Round-1 folder untouched.
+Checked and passing:
+- 1440/1024: hero, visit band with working open-now status (America/New_York, labeled
+  "based on regular hours"), both rental rows with correct prices, trail section,
+  about, final CTA, footer credits.
+- 768: hamburger button appears; stacked layout; full-width thumb CTAs.
+- 390: Chrome's minimum window width is 500px, so a true 390px CSS layout was verified
+  by loading the page in a 390px-wide iframe inside a 500px window — header toggle,
+  wrapped hero type, hours table, rental rows, trail photos, brands and footer all fit
+  with no horizontal overflow.
+- Mobile menu: exercised through the real button (same-origin test harness over local
+  HTTP): menu opens, `aria-expanded` flips to true, all links reachable; Escape/link
+  click closes (code path reviewed; open state screenshot-verified).
+- Reduced motion: `--force-prefers-reduced-motion` render shows static comet lines,
+  no transitions.
+- HTTP serving: all assets returned 200 from a local static server using relative paths.
+- Weights: every image ≤ 250 KB; total page (HTML+CSS+JS+images, excl. fonts/CDN) < 2 MB;
+  below-fold images use `loading="lazy"` with width/height attributes.
+
+## Not verified / known limits
+
+- Actual scroll animation smoothness (60fps) and the trail-map scrub feel were checked
+  only in static screenshots at rest/end states, not in a live scrolling session.
+- Keyboard-only walkthrough beyond focus-visible styling and the menu button's
+  aria states was not exercised end-to-end with a screen reader.
+- The waiver/Google Maps/Facebook/Instagram links were not clicked through to live
+  destinations (kept offline-safe); URLs are copied exactly from BRIEF.md.
+- iOS Safari rendering was not tested (Chrome headless only); CSS uses widely supported
+  features (`overflow-x: clip` degrades gracefully where unsupported).

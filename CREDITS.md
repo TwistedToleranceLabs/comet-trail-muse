@@ -1,45 +1,52 @@
 # Photo credits
 
-All photos were downloaded from Wikimedia Commons or Pexels, opened and inspected before use, then resized/compressed locally (each ≤ 250 KB, served from `images/`). No photos from comettrailcycles.com were used.
+Every photo below was downloaded into `images/`, resized/compressed (each ≤ 250 KB),
+and opened and checked visually before use. No photo or logo from comettrailcycles.com
+is used. Commons licenses were verified via the Wikimedia Commons API
+(`action=query&prop=imageinfo&iiprop=extmetadata`) on the build date.
 
-1. **hero-trail.jpg** — The paved Silver Comet Trail through woods.
-   - Source: Wikimedia Commons, "Silver Comet Trail, Dallas GA"
-   - Author: John Phelan (Commons user Faolin42)
-   - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-   - Page: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail,_Dallas_GA.jpg
-   - Processing: resized to 1440px wide, light blur applied only to meet the file-size limit. The site caption credits it as a Silver Comet Trail photo without naming the town.
+## Wikimedia Commons — actual Silver Comet Trail photographs
 
-2. **visit-trail.jpg** — The paved trail in a wooded rock cut.
-   - Source: Wikimedia Commons, "Silver Comet Trail cut, Mableton GA"
-   - Author: John Phelan (Commons user Faolin42)
-   - License: CC BY 4.0
-   - Page: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail_cut,_Mableton_GA.jpg
-   - Processing: resized to 1100px wide.
+1. **Hero — `images/hero-trail.jpg`**
+   "Silver Comet Trail, Dallas GA" — the paved trail running straight through woods.
+   Author: **John Phelan** · License: **CC BY 4.0** (Creative Commons Attribution 4.0)
+   Source: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail,_Dallas_GA.jpg
 
-3. **trail-bridge.jpg** — Bridge carrying the trail over a road ("THE SILVER COMET TRAIL" sign visible).
-   - Source: Wikimedia Commons, "Silver Comet Trail Bridge"
-   - Author: Kreeder13
-   - License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
-   - Page: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail_Bridge.jpg
-   - Processing: resized to 1400px wide.
+2. **`images/trail-mableton.jpg`**
+   "Silver Comet Trail cut, Mableton GA" — the paved trail in a leafy rock cut.
+   Author: **John Phelan** · License: **CC BY 4.0**
+   Source: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail_cut,_Mableton_GA.jpg
 
-4. **path-bike.jpg** — Two cruiser bicycles leaning on a railing by water.
-   - Source: Wikimedia Commons, "BeachCruiser-Saint-Martin-de-Re-byRundvald"
-   - Author: Rundvald
-   - License: CC BY-SA 4.0
-   - Page: https://commons.wikimedia.org/wiki/File:BeachCruiser-Saint-Martin-de-Re-byRundvald.jpg
-   - Processing: cropped to the two bicycles (the original is a harbor scene in Saint-Martin-de-Ré, France; the site does not claim this location — alt text only describes the bikes).
+3. **`images/trailhead-sign.jpg`**
+   "Silver Comet Trail Mile 0.0, Smyrna GA" — trailhead sign beside the path.
+   Author: **John Phelan** · License: **CC BY 4.0**
+   Source: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail_Mile_0.0,_Smyrna_GA.jpg
 
-5. **road-bike.jpg** — Three riders on road bikes along a tree-lined road.
-   - Source: Pexels, "Men Riding Bicycles on the Road"
-   - Author: Pavel Danilyuk
-   - License: Pexels License (free to use; attribution given voluntarily)
-   - Page: https://www.pexels.com/photo/men-riding-bicycles-on-the-road-5807629/
-   - Processing: resized to 1400px wide.
+4. **`images/trail-park.jpg`**
+   "Silver Comet Trail in Nathan Dean Park, October 2016" — sunny park stretch of trail.
+   Author: **Thomson200** · License: **CC0** (Creative Commons Zero, Public Domain Dedication)
+   Source: https://commons.wikimedia.org/wiki/File:Silver_Comet_Trail_in_Nathan_Dean_Park,_October_2016.jpg
 
-6. **about-workbench.jpg** — Bicycle tools and parts on a workshop bench.
-   - Source: Wikimedia Commons, "Bicycle repair shop - bike parts on work bench"
-   - Author: Alextredz
-   - License: CC BY-SA 4.0
-   - Page: https://commons.wikimedia.org/wiki/File:Bicycle_repair_shop_-_bike_parts_on_work_bench.jpg
-   - Processing: resized to 1400px wide.
+## Pexels — rental bike photographs (Pexels License)
+
+Pexels photos are free to use; authors are credited here and in figure captions.
+
+5. **Path Bike — `images/bike-path.jpg`** (cropped)
+   Cropped from "People Riding on Bicycle" (Pexels photo 7982173): the rider on the left
+   of the frame, on a pink cruiser bicycle with a front basket, stopped on a paved path.
+   Author: **RDNE Stock project** · License: **Pexels License**
+   Source: https://www.pexels.com/photo/people-riding-on-bicycle-7982173/
+
+6. **Road Bike — `images/bike-road.jpg`**
+   "A Person using Road Bike" (Pexels photo 13799204): a helmeted cyclist on a drop-bar
+   road bike in open countryside.
+   Author: **Markus Spiske** · License: **Pexels License**
+   Source: https://www.pexels.com/photo/a-person-using-road-bike-13799204/
+
+## CC BY 4.0 attribution
+
+John Phelan's three photos are used under CC BY 4.0: you may share and adapt them
+for any purpose, even commercially, provided you give appropriate credit, link to
+the license, and indicate any changes. License: https://creativecommons.org/licenses/by/4.0/
+The Path Bike photo was cropped (a change from the original framing); no other
+photo was altered beyond resizing/compression.

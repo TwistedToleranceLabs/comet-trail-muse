@@ -1,110 +1,119 @@
+/* Comet Trail Cycles — concept interactions.
+   1) Mobile nav toggle. 2) "Open now" from regular hours (America/New_York).
+   3) Two motion moments (hero comet line, trail-map ride) via GSAP;
+      calm static version under prefers-reduced-motion. */
 (function () {
   "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- Mobile menu ---- */
-  var menuBtn = document.getElementById("menuBtn");
-  var header = document.querySelector(".site-header");
-  if (menuBtn && header) {
-    function closeMenu() {
-      header.classList.remove("nav-open");
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.setAttribute("aria-label", "Open menu");
-    }
-    menuBtn.addEventListener("click", function () {
-      var open = header.classList.toggle("nav-open");
-      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  /* --- Mobile nav --- */
+  var toggle = document.querySelector(".nav-toggle");
+  var navList = document.getElementById("nav-list");
+  if (toggle && navList) {
+    toggle.addEventListener("click", function () {
+      var open = navList.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     });
-    document.getElementById("navLinks").addEventListener("click", function (e) {
-      if (e.target.closest("a")) closeMenu();
+    navList.addEventListener("click", function (e) {
+      if (e.target.closest("a")) {
+        navList.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+      }
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && header.classList.contains("nav-open")) { closeMenu(); menuBtn.focus(); }
+      if (e.key === "Escape" && navList.classList.contains("is-open")) {
+        navList.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
     });
-    window.matchMedia("(min-width: 1025px)").addEventListener("change", closeMenu);
   }
 
-  /* ---- Today's hours (based on regular hours) ---- */
-  var HOURS = { 0: [10, 18], 1: [10, 17], 2: [10, 18], 3: [10, 18], 4: [10, 18], 5: [10, 18], 6: [10, 18] };
-  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  function fmt(h) { return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "AM" : "PM"); }
-  var now = new Date();
-  var todayHours = HOURS[now.getDay()];
-  document.querySelectorAll(".hours-table tr[data-day]").forEach(function (row) {
-    if (parseInt(row.getAttribute("data-day"), 10) === now.getDay()) {
-      row.classList.add("today");
-      var th = row.querySelector("th");
-      if (th) th.textContent = th.textContent + " (today)";
-    }
-  });
-  var heroHours = document.getElementById("heroHours");
-  var hoursNote = document.getElementById("hoursNote");
-  if (heroHours) {
-    var hourNow = now.getHours() + now.getMinutes() / 60;
-    var label;
-    if (hourNow < todayHours[0]) label = "Opens today at " + fmt(todayHours[0]) + " · based on regular hours";
-    else if (hourNow < todayHours[1]) label = "Open today until " + fmt(todayHours[1]) + " · based on regular hours";
-    else label = DAYS[now.getDay()] + " hours " + fmt(todayHours[0]) + "–" + fmt(todayHours[1]) + " · based on regular hours";
-    heroHours.textContent = label;
-  }
-  if (hoursNote) {
-    hoursNote.textContent = "Today (" + DAYS[now.getDay()] + ") regular hours are " + fmt(todayHours[0]) + "–" + fmt(todayHours[1]) + ". Seven days a week, with a slightly shorter Monday.";
+  /* --- Open now, based on regular hours ---
+     Mon 10:00-17:00; Tue-Sun 10:00-18:00 (shop-local time). */
+  var statusEl = document.getElementById("open-status");
+  if (statusEl) {
+    try {
+      var now = new Date();
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", weekday: "short",
+        hour: "numeric", minute: "numeric", hour12: false
+      }).formatToParts(now);
+      var weekday = "", hour = 0, minute = 0;
+      parts.forEach(function (p) {
+        if (p.type === "weekday") weekday = p.value;
+        if (p.type === "hour") hour = parseInt(p.value, 10) % 24;
+        if (p.type === "minute") minute = parseInt(p.value, 10);
+      });
+      var closeHour = weekday === "Mon" ? 17 : 18;
+      var t = hour + minute / 60;
+      var isOpen = t >= 10 && t < closeHour;
+      statusEl.textContent = isOpen
+        ? "Open now · based on regular hours"
+        : "Closed now · based on regular hours";
+      statusEl.hidden = false;
+    } catch (e) { /* leave hidden; the hours table still tells the story */ }
   }
 
-  /* ---- Trail map: bike rides the path as you scroll ---- */
-  var bike = document.getElementById("bikeOnTrail");
-  var drawPath = document.getElementById("trailDraw");
-  var stage = document.getElementById("trailStage");
-  function parkBikeAtShop() {
-    if (!drawPath || !bike || !drawPath.getPointAtLength) return;
-    var len = drawPath.getTotalLength();
-    var bestT = 0, bestD = Infinity;
-    for (var i = 0; i <= 200; i++) {
-      var p = drawPath.getPointAtLength((i / 200) * len);
-      var d = Math.hypot(p.x - 365, p.y - 132);
-      if (d < bestD) { bestD = d; bestT = i / 200; }
-    }
-    placeBike(bestT, len);
+  /* --- Motion (GSAP), honoring prefers-reduced-motion --- */
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var heroPath = document.getElementById("heroTrailPath");
+  var heroDot = document.getElementById("heroComet");
+  var mapPath = document.getElementById("trailMapPath");
+  var mapDot = document.getElementById("trailComet");
+
+  function placeDot(path, dot, progress) {
+    if (!path || !dot) return;
+    var len = path.getTotalLength();
+    var pt = path.getPointAtLength(len * progress);
+    dot.setAttribute("cx", pt.x);
+    dot.setAttribute("cy", pt.y);
   }
-  function placeBike(progress, len) {
-    if (!drawPath || !bike) return;
-    var total = len || drawPath.getTotalLength();
-    var clamped = Math.max(0, Math.min(1, progress));
-    var p = drawPath.getPointAtLength(clamped * total);
-    var p2 = drawPath.getPointAtLength(Math.min(total, clamped * total + 2));
-    var angle = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
-    bike.setAttribute("transform", "translate(" + p.x + "," + p.y + ") rotate(" + angle + ")");
-    drawPath.style.strokeDashoffset = String(total * (1 - clamped));
+  function prepStroke(path) {
+    if (!path) return 0;
+    var len = path.getTotalLength();
+    path.style.strokeDasharray = String(len);
+    path.style.strokeDashoffset = String(len);
+    return len;
   }
-  function initTrail() {
-    if (!drawPath || !bike || !stage) return;
-    var len = drawPath.getTotalLength();
-    drawPath.style.strokeDasharray = String(len);
-    drawPath.style.strokeDashoffset = String(len);
-    if (reduced || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
-      /* Calm static version: full trail drawn, bike parked at the shop marker. */
-      drawPath.style.strokeDasharray = "none";
-      drawPath.style.strokeDashoffset = "0";
-      parkBikeAtShop();
-      return;
-    }
+
+  if (!reduced && window.gsap && heroPath) {
+    /* Hero signature: comet line draws in once, dot rides to the end. */
+    var heroLen = prepStroke(heroPath);
+    placeDot(heroPath, heroDot, 0);
+    var heroTl = gsap.timeline({ defaults: { ease: "power2.out" }, delay: 0.25 });
+    var heroState = { p: 0 };
+    heroTl.to(heroState, {
+      p: 1, duration: 1.8,
+      onUpdate: function () {
+        heroPath.style.strokeDashoffset = String(heroLen * (1 - heroState.p));
+        placeDot(heroPath, heroDot, heroState.p);
+      }
+    });
+  } else {
+    placeDot(heroPath, heroDot, 1);
+    placeDot(mapPath, mapDot, 0);
+  }
+
+  if (!reduced && window.gsap && window.ScrollTrigger && mapPath) {
+    /* Trail map: dot rides the trail as the section scrolls through. */
     gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.create({
-      trigger: stage, start: "top 85%", end: "bottom 45%", scrub: 0.4,
-      onUpdate: function (self) { placeBike(self.progress, len); }
+    var mapLen = prepStroke(mapPath);
+    placeDot(mapPath, mapDot, 0);
+    var mapState = { p: 0 };
+    gsap.to(mapState, {
+      p: 1, ease: "none",
+      onUpdate: function () {
+        mapPath.style.strokeDashoffset = String(mapLen * (1 - mapState.p));
+        placeDot(mapPath, mapDot, mapState.p);
+      },
+      scrollTrigger: {
+        trigger: ".trail-map",
+        start: "top 82%",
+        end: "bottom 45%",
+        scrub: 0.6
+      }
     });
-    placeBike(0, len);
   }
-
-  /* ---- Hero entrance (one calm ease-out, skipped for reduced motion) ---- */
-  function initHero() {
-    if (reduced || typeof window.gsap === "undefined") return;
-    gsap.from(".hero-photo img", { scale: 1.07, duration: 1.6, ease: "power2.out" });
-    gsap.from(".hero-content > *", { y: 22, opacity: 0, duration: 0.9, ease: "power2.out", stagger: 0.09, delay: 0.15, clearProps: "all" });
-  }
-
-  function init() { initTrail(); initHero(); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
 })();
