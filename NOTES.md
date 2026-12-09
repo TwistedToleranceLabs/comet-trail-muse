@@ -1,43 +1,53 @@
-# Comet Trail Cycles — Design Concept Preview (Muse take)
+# Comet Trail Cycles — Round 2 design concept (muse-v2)
 
-Static concept redesign. Entry: `index.html`. No build step, no analytics, no tracking, no data-collecting forms.
+## Concept
 
-## Design concept
+A place-first trailhead page: real Silver Comet Trail photography carries the hero and the visit section sits immediately below it, so a visitor can answer "where, when, how much" within the first two screens. One primary action dominates everywhere — complete the waiver online, then walk in. Deep pine green and trail-side amber, with Fraunces display type for warmth and Public Sans for plain, specific copy. No offset-shadow card theme, no marquee, no stats strip, no loader, no cursor effects.
 
-"Ride from night into day." The hero opens under a deep-navy comet sky with a twinkling starfield, shooting comets, a rising sun, suburb rooftops and a pine tree line — then the page turns sunny: cream paper, coral, sunshine yellow and trail teal. A hand-drawn inline-SVG bike with spinning wheels anchors the hero card, and the same winding-trail motif carries through the rentals, the animated trail map, and the visit section. Playful offset shadows, rotated badges and dashed price rules give it weekend energy without reading as childish. Wordmark and all illustrations are original inline SVG (no shop logo or photos copied, no stock images).
+## What changed from round 1 (per reviewer critique)
 
-## Motion graphics
+- Real photography (6 licensed photos, see CREDITS.md) replaces the illustrated hero and card art. The hero and visit photos are actual Silver Comet Trail photographs from Wikimedia Commons.
+- The stick-figure rider and tandem-looking bike drawings are gone. The only illustrated bike is the small trail-map pictogram, drawn as a correct diamond frame (two equal wheels, top/down/seat tubes, chain and seat stays, fork, saddle, stem/drop bars, chainring and crank).
+- Thick offset "neo-brutalist" shadows removed everywhere; replaced with hairline borders and one soft shadow on rental cards.
+- Hero stats strip and marquee removed. Hours card empty area removed — visit info is now a full two-column section (photo + address + directions/call + complete 7-day hours table) directly under the hero, plus an address/hours bar anchored to the hero's bottom edge.
+- Working mobile menu button (≤1024px) with animated icon, aria-expanded, Esc-to-close, closes on link click and on resize to desktop.
+- Palette kept from round 1's night-to-day idea but grounded: daylight pine/amber instead of navy/coral night sky.
 
-1. Spinning-wheel loader (fades out on load; removed entirely under `prefers-reduced-motion`).
-2. Canvas starfield with gentle twinkle in the hero.
-3. Looping comet streaks across the hero sky (GSAP).
-4. Parallax hero layers — sky/suburbs drift slower than the foreground tree line (GSAP ScrollTrigger scrub).
-5. Hero and card bike wheels spin continuously; rental-card wheels spin faster on hover.
-6. Comet sparkle trail follows the cursor over CTA buttons (fine pointers only, gold dots that drift and fade).
-7. Animated counters in the hero stats (61 miles, 20 years) counting up when scrolled into view.
-8. Scroll-driven bike on the winding trail map (`#trail`): as you scroll, a small bike rides the trail path (GSAP MotionPath + ScrollTrigger scrub) while the trail line draws on beneath it, from the Smyrna area to the Alabama line / Chief Ladiga connection.
-9. Tagline marquee strip ("Bikes Make Smiles ✦ Silver Comet Trail ✦ Bikes · Repairs · Rentals · Gear · Fuel…").
+## Motion (purposeful, three items total)
 
-All motion is disabled or reduced to static states under `prefers-reduced-motion: reduce` (CSS media query kills animations/transitions and hides comets/marquee/loader; JS checks `matchMedia` and parks the trail bike mid-trail with final counter values).
+1. Hero entrance: photo settles from a slight scale and copy fades/rises once (ease-out, ~0.9s). Signature hero moment.
+2. Trail map ride: as the Plan Your Ride section scrolls through center screen, the gold trail line draws on and the bike pictogram rides it, rotating with the path tangent (ScrollTrigger scrub). This is the signature scroll moment kept from round 1.
+3. Small hover feedback only: rental card lift + photo zoom (1.04), button press depth, nav link background.
 
-## Libraries used (pinned versions)
+`prefers-reduced-motion`: all animation disabled; the trail map renders fully drawn with the bike parked at the Floyd Road Trailhead marker; hero is static. If the GSAP CDN fails, the same calm static trail fallback applies.
 
-- GSAP 3.12.5 — `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js`
-- ScrollTrigger 3.12.5 — `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js`
-- MotionPathPlugin 3.12.5 — `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js`
-- Google Fonts: Bricolage Grotesque (display) + DM Sans (body) via fonts.googleapis.com.
+## Libraries
 
-Everything degrades gracefully if the CDN is unreachable: content, counters and the trail map remain readable statically.
+- GSAP 3.12.5 (cdnjs) + ScrollTrigger 3.12.5 — pinned, used only for the trail-map scrub and hero entrance.
+- Google Fonts: Fraunces (display) + Public Sans (body).
+- No other dependencies. No analytics, trackers, cookies, or forms. All CTAs are tel:, Google Maps directions, or the waiver form link.
 
-## Content safeguards followed
+## Files
 
-- All facts, prices, hours, links and names come only from BRIEF.md (no invented prices, policies, email or booking).
-- Slim preview banner at top and a repeat in the footer; `<meta name="robots" content="noindex, nofollow">` in `<head>`.
-- CTAs only: `tel:+17708193279`, Google Maps directions to the address, and the waiver Google Form.
-- All asset paths are relative (`style.css`, `script.js`) so the folder works served from a sub-path.
+- `index.html` — single page (Hero → Visit & Hours → Rentals → Plan Your Ride → About → Waiver → Footer)
+- `style.css`, `script.js`
+- `images/` — 6 photos, each ≤ 250 KB (largest hero-trail.jpg at 248 KB); total page ≈ 1.42 MB including HTML/CSS/JS. Below-fold images are lazy-loaded with width/height set.
+- `CREDITS.md` — per-photo source, author, license.
 
-## Known issues
+## Verification (looked, then fixed)
 
-- GSAP CDN features (parallax, comet loops, scroll bike) need network access to cdnjs; without it the page still works statically.
-- The trail map is an illustration, not to scale, with no mile markers (per brief).
-- Nav links collapse away below 920px (no hamburger menu); primary Call/Waiver actions stay visible, and all sections remain reachable by scrolling. At 360px the hero buttons stack full-width.
+Rendered locally (python http.server) in the T3 preview browser and inspected screenshots section by section at 1440 (CSS width, 900px viewport height), 1024, 768, and 390. Fixed after looking:
+
+- Path Bike photo crop: first two crops showed mostly a stone pillar / cut-off bikes. Re-cropped twice onto the cruisers and added object-position so the card's 4:3 frame keeps the bikes.
+- Trail-map labels: "Smyrna area" was clipped at the left edge and the Chief Ladiga label ran off the right edge. Re-anchored/shortened both and enlarged label type for small screens.
+- Confirmed: hero at all four widths (full-bleed photo, scrim, visit bar); visit section with today's row highlighted and "(today)" label; rentals at desktop/768/390 (single column at 390); trail map mid-ride with bike correctly aligned to path; about, waiver band, footer; mobile menu open/close and X animation at 1024; "Open today / Opens today at 10AM · based on regular hours" hero text computed from regular hours (honest label, never claims live status).
+
+Fact/link re-check (scripted against BRIEF.md): name, both taglines, services list, address + Floyd Road Trailhead, tel: links (8), waiver URL (7 links), Google Maps directions URL, Facebook/Instagram URLs, Monday 10–5 and Tue–Sun 10–6 hours, all rental prices ($10/$40 Path; $40/+$10/$80 Road; multi-day call-ahead), walk-in wording, brands (Twin Six · Felt · Marin · Linus · Jamis, text only), Jeph Burgoon and Tim Walters, ~20 years, ~61 miles Smyrna→Alabama line→Chief Ladiga context, preview banner + link, robots noindex, no form elements. All present and correct.
+
+## Known issues / honest limits
+
+- Hero photo needed a slight blur at 1440px wide to stay under the 250 KB limit against dense foliage; it reads fine behind the scrim and text but is softer than the source at 100% zoom.
+- The Path Bike lifestyle photo was taken at a French harbor; it is cropped to the two cruisers and neither caption nor alt text claims a location. A Georgia trailhead cruiser shot would be a better eventual swap.
+- Trail-map text is small at 390px (the map is illustrative; the same facts are in the adjacent copy and the SVG has an aria-label).
+- Screenshots were taken in a desktop browser preview at set viewport widths, not on a physical phone; touch targets were checked by size (≥44px) rather than by finger.
+- Not deployed, per instructions. Round-1 folder untouched.

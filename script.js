@@ -1,157 +1,110 @@
 (function () {
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var loader = document.getElementById("wheelLoader");
 
-  function hideLoader() {
-    if (!loader) return;
-    loader.classList.add("done");
-    setTimeout(function () { loader.remove(); }, 600);
-  }
-  if (reduced) {
-    if (loader) loader.remove();
-  } else {
-    window.addEventListener("load", function () { setTimeout(hideLoader, 350); });
-    setTimeout(hideLoader, 1800); /* safety: never trap the page */
-  }
-
-  /* ---- Starfield (static dots if reduced motion / no canvas) ---- */
-  (function stars() {
-    var canvas = document.getElementById("starfield");
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext("2d");
-    var dots = [];
-    function seed() {
-      var w = canvas.width = canvas.offsetWidth || window.innerWidth;
-      var h = canvas.height = canvas.offsetHeight || 600;
-      dots = [];
-      var n = Math.min(150, Math.floor(w / 9));
-      for (var i = 0; i < n; i++) {
-        dots.push({ x: Math.random() * w, y: Math.random() * h * 0.72, r: Math.random() * 1.8 + 0.4, p: Math.random() * Math.PI * 2 });
-      }
-      draw(0);
+  /* ---- Mobile menu ---- */
+  var menuBtn = document.getElementById("menuBtn");
+  var header = document.querySelector(".site-header");
+  if (menuBtn && header) {
+    function closeMenu() {
+      header.classList.remove("nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.setAttribute("aria-label", "Open menu");
     }
-    function draw(t) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i];
-        var a = reduced ? 0.85 : 0.55 + Math.sin(t / 900 + d.p) * 0.35;
-        ctx.globalAlpha = Math.max(0.15, a);
-        ctx.fillStyle = "#fff3d6";
-        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      if (!reduced) requestAnimationFrame(draw);
-    }
-    seed();
-    var resizeTimer;
-    window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(seed, 180); });
-  })();
-
-  /* ---- Animated counters (61 miles / 20 years) ---- */
-  (function counters() {
-    var els = document.querySelectorAll("[data-count]");
-    if (!els.length) return;
-    function setFinal(el) { el.textContent = el.getAttribute("data-count"); }
-    if (reduced || !("IntersectionObserver" in window)) { els.forEach(setFinal); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        io.unobserve(entry.target);
-        var target = parseInt(entry.target.getAttribute("data-count"), 10) || 0;
-        var start = null, dur = 1300;
-        function tick(ts) {
-          if (!start) start = ts;
-          var k = Math.min(1, (ts - start) / dur);
-          entry.target.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
-          if (k < 1) requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-      });
-    }, { threshold: 0.4 });
-    els.forEach(function (el) { io.observe(el); });
-  })();
-
-  /* ---- Comet sparkle trail on CTA hover / move (fine pointers only) ---- */
-  if (!reduced && window.matchMedia("(pointer: fine)").matches) {
-    var last = 0;
-    document.addEventListener("pointermove", function (e) {
-      var btn = e.target.closest ? e.target.closest(".comet-btn") : null;
-      if (!btn) return;
-      var now = Date.now();
-      if (now - last < 55) return;
-      last = now;
-      var s = document.createElement("span");
-      s.className = "sparkle";
-      s.setAttribute("aria-hidden", "true");
-      var rect = btn.getBoundingClientRect();
-      s.style.left = (e.clientX - rect.left - 3) + "px";
-      s.style.top = (e.clientY - rect.top - 3) + "px";
-      btn.appendChild(s);
-      if (btn.animate) {
-        s.animate([
-          { transform: "translate(0,0) scale(1)", opacity: 1 },
-          { transform: "translate(" + (Math.random() * 30 - 15) + "px," + (18 + Math.random() * 18) + "px) scale(.2)", opacity: 0 }
-        ], { duration: 620, easing: "ease-out" }).onfinish = function () { s.remove(); };
-      } else { setTimeout(function () { s.remove(); }, 400); }
-      setTimeout(function () { if (s.parentNode) s.remove(); }, 900);
-    }, { passive: true });
+    menuBtn.addEventListener("click", function () {
+      var open = header.classList.toggle("nav-open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    document.getElementById("navLinks").addEventListener("click", function (e) {
+      if (e.target.closest("a")) closeMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("nav-open")) { closeMenu(); menuBtn.focus(); }
+    });
+    window.matchMedia("(min-width: 1025px)").addEventListener("change", closeMenu);
   }
 
-  /* ---- GSAP motion: parallax, comets, scroll bike ---- */
-  function initGsap() {
-    if (reduced || typeof window.gsap === "undefined") {
-      /* Static fallback: park the trail bike mid-trail so the map still reads. */
-      var bike = document.getElementById("bikeOnTrail");
-      if (bike) bike.setAttribute("transform", "translate(543,205)");
-      document.querySelectorAll("[data-count]").forEach(function (el) { el.textContent = el.getAttribute("data-count"); });
+  /* ---- Today's hours (based on regular hours) ---- */
+  var HOURS = { 0: [10, 18], 1: [10, 17], 2: [10, 18], 3: [10, 18], 4: [10, 18], 5: [10, 18], 6: [10, 18] };
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function fmt(h) { return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "AM" : "PM"); }
+  var now = new Date();
+  var todayHours = HOURS[now.getDay()];
+  document.querySelectorAll(".hours-table tr[data-day]").forEach(function (row) {
+    if (parseInt(row.getAttribute("data-day"), 10) === now.getDay()) {
+      row.classList.add("today");
+      var th = row.querySelector("th");
+      if (th) th.textContent = th.textContent + " (today)";
+    }
+  });
+  var heroHours = document.getElementById("heroHours");
+  var hoursNote = document.getElementById("hoursNote");
+  if (heroHours) {
+    var hourNow = now.getHours() + now.getMinutes() / 60;
+    var label;
+    if (hourNow < todayHours[0]) label = "Opens today at " + fmt(todayHours[0]) + " · based on regular hours";
+    else if (hourNow < todayHours[1]) label = "Open today until " + fmt(todayHours[1]) + " · based on regular hours";
+    else label = DAYS[now.getDay()] + " hours " + fmt(todayHours[0]) + "–" + fmt(todayHours[1]) + " · based on regular hours";
+    heroHours.textContent = label;
+  }
+  if (hoursNote) {
+    hoursNote.textContent = "Today (" + DAYS[now.getDay()] + ") regular hours are " + fmt(todayHours[0]) + "–" + fmt(todayHours[1]) + ". Seven days a week, with a slightly shorter Monday.";
+  }
+
+  /* ---- Trail map: bike rides the path as you scroll ---- */
+  var bike = document.getElementById("bikeOnTrail");
+  var drawPath = document.getElementById("trailDraw");
+  var stage = document.getElementById("trailStage");
+  function parkBikeAtShop() {
+    if (!drawPath || !bike || !drawPath.getPointAtLength) return;
+    var len = drawPath.getTotalLength();
+    var bestT = 0, bestD = Infinity;
+    for (var i = 0; i <= 200; i++) {
+      var p = drawPath.getPointAtLength((i / 200) * len);
+      var d = Math.hypot(p.x - 365, p.y - 132);
+      if (d < bestD) { bestD = d; bestT = i / 200; }
+    }
+    placeBike(bestT, len);
+  }
+  function placeBike(progress, len) {
+    if (!drawPath || !bike) return;
+    var total = len || drawPath.getTotalLength();
+    var clamped = Math.max(0, Math.min(1, progress));
+    var p = drawPath.getPointAtLength(clamped * total);
+    var p2 = drawPath.getPointAtLength(Math.min(total, clamped * total + 2));
+    var angle = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    bike.setAttribute("transform", "translate(" + p.x + "," + p.y + ") rotate(" + angle + ")");
+    drawPath.style.strokeDashoffset = String(total * (1 - clamped));
+  }
+  function initTrail() {
+    if (!drawPath || !bike || !stage) return;
+    var len = drawPath.getTotalLength();
+    drawPath.style.strokeDasharray = String(len);
+    drawPath.style.strokeDashoffset = String(len);
+    if (reduced || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
+      /* Calm static version: full trail drawn, bike parked at the shop marker. */
+      drawPath.style.strokeDasharray = "none";
+      drawPath.style.strokeDashoffset = "0";
+      parkBikeAtShop();
       return;
     }
     gsap.registerPlugin(ScrollTrigger);
-    if (typeof MotionPathPlugin !== "undefined") gsap.registerPlugin(MotionPathPlugin);
-
-    /* Parallax: sky slower, trees faster */
-    document.querySelectorAll("[data-parallax]").forEach(function (layer) {
-      var amt = parseFloat(layer.getAttribute("data-parallax")) || 0.4;
-      gsap.to(layer, {
-        yPercent: amt * 26, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
-      });
+    ScrollTrigger.create({
+      trigger: stage, start: "top 85%", end: "bottom 45%", scrub: 0.4,
+      onUpdate: function (self) { placeBike(self.progress, len); }
     });
-
-    /* Hero comet streaks looping across the sky */
-    document.querySelectorAll(".comet").forEach(function (c, i) {
-      gsap.fromTo(c, { x: 0, opacity: 0 }, {
-        x: "130vw", opacity: 1, duration: 2.6, ease: "power1.in",
-        repeat: -1, repeatDelay: i === 0 ? 4.5 : 6.5, delay: i === 0 ? 0.8 : 3.4,
-        keyframes: [{ opacity: 1, duration: 0.3 }, { opacity: 0, duration: 0.5 }]
-      });
-    });
-
-    /* Bike riding the winding trail map as you scroll */
-    var bike = document.getElementById("bikeOnTrail");
-    var path = document.getElementById("scrollPath");
-    if (bike && path && typeof MotionPathPlugin !== "undefined") {
-      gsap.to(bike, {
-        motionPath: { path: path, align: path, alignOrigin: [0.5, 0.5], autoRotate: true },
-        ease: "none",
-        scrollTrigger: { trigger: ".trail-stage", start: "top 82%", end: "bottom 30%", scrub: 0.6 }
-      });
-    }
-
-    /* Trail dots draw on as the bike progresses */
-    var draw = document.getElementById("trailDrawPath");
-    if (draw && draw.getTotalLength) {
-      var len = draw.getTotalLength();
-      draw.style.strokeDasharray = len;
-      draw.style.strokeDashoffset = len;
-      gsap.to(draw, {
-        strokeDashoffset: 0, ease: "none",
-        scrollTrigger: { trigger: ".trail-stage", start: "top 82%", end: "bottom 30%", scrub: 0.6 }
-      });
-    }
+    placeBike(0, len);
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initGsap);
-  } else { initGsap(); }
+
+  /* ---- Hero entrance (one calm ease-out, skipped for reduced motion) ---- */
+  function initHero() {
+    if (reduced || typeof window.gsap === "undefined") return;
+    gsap.from(".hero-photo img", { scale: 1.07, duration: 1.6, ease: "power2.out" });
+    gsap.from(".hero-content > *", { y: 22, opacity: 0, duration: 0.9, ease: "power2.out", stagger: 0.09, delay: 0.15, clearProps: "all" });
+  }
+
+  function init() { initTrail(); initHero(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
